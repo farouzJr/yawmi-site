@@ -1,4 +1,4 @@
-# Yawmi | يومي — 1.2 preview
+# Yawmi | يومي — 1.2.1 preview
 
 A bilingual, local-first daily schedule designer. No sign-in. Soft Lavender UI, an original SVG illustration, 12 refined print themes, direct PDF/PNG download, editable export data, and JSON backup.
 
@@ -17,8 +17,8 @@ Open `http://localhost:8000`. There are no required build dependencies. The opti
 1. Create a GitHub repository and commit the contents of this folder (not the outer ZIP folder).
 2. Import that repository into Vercel. Framework preset: Other. Leave build command unset, and use the project root as the static output (if asked, specify `.`).
 3. Deploy. The planner works without server credentials.
-4. For global public counts, create an Upstash Redis database and set `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` as server-side environment variables in Vercel. Redeploy. Do not put these secrets in app.js or commit them.
-5. The footer already links to [Farouz](https://farouz.me/) and the [GitHub repository](https://github.com/farouzJr/yawmi-site). Edit the footer in `index.html` if either URL changes.
+4. For global public counts, open Vercel Marketplace > [Upstash for Redis](https://vercel.com/marketplace/upstash/upstash-kv), choose the free plan if available, create a dedicated database and connect it to the Yawmi project. The API supports the automatically injected `KV_REST_API_URL` and `KV_REST_API_TOKEN`, or the original `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` pair. Use production credentials only for production; use a separate database for preview testing if needed. Redeploy after connecting. Do not put these secrets in app.js or commit them.
+5. The footer already links to [Farouz](https://farouz.me/) the [GitHub repository](https://github.com/farouzJr/yawmi-site), and [Trackz](https://trackz.space/) for study-time tracking. Edit the footer in `index.html` if any URL changes.
 
 The `/api/counters` serverless function counts visits once per session identifier (24-hour deduplication) and nonempty schedules on PDF/PNG export (one-year deduplication). The numbers are approximate, not unique people or proof of completed downloads. They are not fabricated if the backend is disconnected. The endpoint uses atomic Redis operations, origin checking, strict payload validation and hourly per-network rate limits (30 visits / 90 plans). Network identifiers are HMAC-hashed with a daily salt; rate keys expire after one hour. Set COUNTER_HASH_SECRET optionally. Limits reduce abuse but are not bot-proof and have not been tested against a real Redis instance.
 
@@ -50,3 +50,7 @@ Publish the root of the repository using Pages. All core functionality works as 
 Chromium automated tests with injected local assets: adding tasks, undo/redo, rescheduling with arrow controls, Arabic and AM/PM parsing, mocked storage, payload encoding roundtrip, PDF/PNG downloads and re-import, real text PDF via native print pipeline, 12 theme cards, Arabic/English layout without horizontal overflow at 320, 360, 390, 768, 1024 and 1440 CSS px. `pdftotext` extracted mixed Arabic/English from the generated vector PDF; A4 page size and rendered appearance checked. Node syntax checks for client, service worker and counter API. Python scripts compile.
 
 Environment restrictions prevented live navigation and real external font downloads, Redis, remote OCR, live shared-link navigation, offline/PWA install and Safari/Android/iOS hardware tests. These remain release checks; the direct raster PDF remains as a reliable fallback. Font download script must be run online and site URL configured before full public launch. Do not describe the live service as deployed until Vercel/Pages setup is completed.
+
+## 1.2.1 update
+
+Bilingual Trackz footer link, support for the native Vercel Marketplace Redis credential names, and a bumped service worker cache version. The changes were checked locally with mocked Redis requests; live integration is not verified. Existing local font assets and deployment-specific SEO settings should be preserved when applying the update.

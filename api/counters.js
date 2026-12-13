@@ -2,7 +2,8 @@ const {createHmac}=require('node:crypto');
 const SCRIPT=`local seen=KEYS[1]; local rate=KEYS[2]; local count=KEYS[3]; if redis.call('EXISTS',seen)==0 then local n=redis.call('INCR',rate); if n==1 then redis.call('EXPIRE',rate,3600) end; if n<=tonumber(ARGV[2]) then if redis.call('SET',seen,'1','NX','EX',ARGV[1]) then redis.call('INCR',count) end end end; return {tonumber(redis.call('GET',KEYS[4]) or '0'),tonumber(redis.call('GET',KEYS[5]) or '0')}`;
 module.exports=async(req,res)=>{
  res.setHeader('Cache-Control','no-store'); if(req.method!=='POST')return res.status(405).json({error:'Method'});
- const url=process.env.UPSTASH_REDIS_REST_URL,token=process.env.UPSTASH_REDIS_REST_TOKEN;if(!url||!token)return res.status(200).json({enabled:false});
+ const direct=process.env.UPSTASH_REDIS_REST_URL&&process.env.UPSTASH_REDIS_REST_TOKEN;
+ const url=direct?process.env.UPSTASH_REDIS_REST_URL:process.env.KV_REST_API_URL,token=direct?process.env.UPSTASH_REDIS_REST_TOKEN:process.env.KV_REST_API_TOKEN;if(!url||!token)return res.status(200).json({enabled:false});
  try{
  const origin=req.headers.origin;if(!origin||new URL(origin).host!==req.headers.host||req.headers['sec-fetch-site']==='cross-site')return res.status(403).json({error:'Origin'});
  if(Number(req.headers['content-length']||0)>2048)return res.status(413).json({error:'Size'});
